@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "emissions_report_verifier required fields file",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "required_fields"
+  ],
+  "properties": {
+    "required_fields": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "total_energy",
+          "emissions",
+          "carbon_intensity",
+          "intensity_source",
+          "method",
+          "hardware",
+          "time_window",
+          "location",
+          "duration",
+          "average_power",
+          "component_energies",
+          "power_usage_effectiveness"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "optional_fields": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "total_energy",
+          "emissions",
+          "carbon_intensity",
+          "intensity_source",
+          "method",
+          "hardware",
+          "time_window",
+          "location",
+          "duration",
+          "average_power",
+          "component_energies",
+          "power_usage_effectiveness"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "flagged_intensity_values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "value",
+          "unit",
+          "source"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1e+18
+          },
+          "unit": {
+            "enum": [
+              "gCO2eq/kWh",
+              "kgCO2eq/kWh",
+              "tCO2eq/MWh"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

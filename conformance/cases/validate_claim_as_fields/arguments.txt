@@ -1,0 +1,3 @@
+validate
+--required_fields
+examples/claim_consistent.json

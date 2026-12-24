@@ -1,0 +1,63 @@
+Repository: emissions-report-verifier - Version 2 - 2026-12-24
+
+COMPLETION
+
+Version 0.1.0 is built.
+
+This document reports what was measured on one Linux computer on 2026-12-24.
+
+WHAT IS BUILT
+
+• The commands check and validate, with the exit codes 0, 1, 2, 3, and 4.
+
+• The claim file with BoAmps field names and a claim block, the required fields file, and the tracker file.
+
+• The checks and flags named in the Specification, with JSON and text reports.
+
+• Three JSON schemas in schemas/, example files in examples/, and 14 conformance cases in conformance/.
+
+• Optional adapters for gs://, s3://, and abfss:// locations behind the cargo features google_cloud, amazon_web_services, and microsoft_azure.
+
+MEASURED RESULTS
+
+• cargo test in the default build ran 27 tests and all passed.
+
+• cargo test with all features and EMULATOR_TESTS=1 ran 32 tests and all passed.
+
+• cargo clippy with all targets and all features, and with the default features, reported zero warnings.
+
+• A comment coverage script over src/ and tests/ found 897 lines of code and none without a comment that has a Purpose clause directly above it.
+
+• The default release program was 1,371,424 bytes.
+
+EMULATOR COVERAGE
+
+• Amazon Simple Storage Service (S3) form: a report was written and two objects were read through the real adapter against the moto emulator on the local computer.
+
+• Azure Blob Storage form: a report was written and read back through the real adapter against the Azurite emulator, through its blob endpoint only.
+
+• Google Cloud Storage form: reading was tested against fake-gcs-server, and writing was NOT tested, because that emulator refuses the upload.
+
+• No real cloud was contacted, so real Google, Amazon, and Azure services are untested, including real Google writes.
+
+NOT BUILT OR NOT TESTED
+
+• No web service and no client libraries for other languages.
+
+• No test on macOS or Windows.
+
+• The exit code 4 path has no test, because no known input reaches it.
+
+• The tool was not tried on claims from real published reports, apart from one manual run on the example report and tracker file shipped in the BoAmps repository, which were not copied into this repository.
+
+• No static REST interface and no software bill of materials.
+
+QUESTIONS LEFT OPEN FOR THE OWNER
+
+• Flagged fallback intensities are warnings, not findings.
+
+• The default tolerance is 1 percent.
+
+• The arithmetic checks were not offered to the BoAmps project.
+
+• The tool ships no fallback intensity value, so the user lists the values to flag with their sources.

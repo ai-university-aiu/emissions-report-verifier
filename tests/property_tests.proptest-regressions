@@ -1,0 +1,11 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 8de44aad86027462aa31ac01ea355f0c6beeeb72b2898d931f4f75a8bd7efa10 # shrinks to energy = 0.001, intensity = 0.001
+cc d1844c4b10ba32136260b93dc37de15c5dfcb8c6623b3409729a32fa17676831 # shrinks to energy = 0.001, intensity = 0.001, factor = 0.5
+cc 1c27d1d13f0d0e417c95fb5e8bc879a948267357ba778b126a28d1df447d74ef # shrinks to energy = 0.001, intensity = 0.001, factor = 1.02
+cc d22ec0d6dca7bde3b0195b29674bdb0b528336b0f30155f56f0668b4b33798d2 # shrinks to text = "", number = 0.0
+cc 6674c321b48a647cf5644866c85d8f8c2da3b3ad0afa0b3e56799349902f4976 # shrinks to bytes = []
