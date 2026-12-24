@@ -1,0 +1,69 @@
+Repository: emissions-report-verifier - Version 1 - 2026-12-24
+
+ARCHITECTURE
+
+SHAPE
+
+One Rust crate holds a library and a thin command-line program.
+
+The core is pure: it receives parsed records and returns a report, and it touches no file, clock, or network.
+
+MODULES
+
+• command_line - parses arguments, calls the core, and chooses the exit code.
+
+• claim - reads and validates the claim file.
+
+• required_fields - reads and validates the fields file and holds the default field lists.
+
+• tracker_table - reads the tracker CSV.
+
+• unit_table - converts each accepted unit to its base unit.
+
+• time_stamp - reads the two accepted time forms and counts seconds between them.
+
+• verification - resolves fields, runs the checks, and builds the report.
+
+• fallback_detector - matches intensities against the user's flagged values.
+
+• report_writer - renders the report as JSON or text.
+
+• strict_json_checking - refuses repeated keys.
+
+• storage_adapter - the interface to stored bytes, with the local folder adapter.
+
+• cloud_storage - the optional adapter for gs://, s3://, and abfss:// addresses, behind the cargo feature cloud_storage and one feature per provider.
+
+• error_model - the error kinds and their exit codes.
+
+DATA FLOW
+
+The command line asks the storage adapter for bytes, the readers turn bytes into records, the verification module turns records into a report, and the report writer turns the report into text.
+
+TECHNOLOGY
+
+• Rust, licence Apache-2.0.
+
+• clap for arguments, serde and serde_json for JSON, csv for the tracker file.
+
+• object_store, tokio, and futures only when a cloud feature is chosen.
+
+• proptest and jsonschema for tests only.
+
+PLATFORMS
+
+The default build is local only and needs no account.
+
+The cloud adapters use each platform's standard credential search, so the program never handles a secret.
+
+A compatibility matrix in the README.md states what was tested against what.
+
+SECURITY
+
+Inputs are size limited, parsed strictly, and never executed.
+
+Text taken from a claim file is written into the text report with control characters replaced.
+
+INDEPENDENCE
+
+No code is shared with any other tool of the family.

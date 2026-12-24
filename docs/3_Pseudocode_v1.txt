@@ -1,0 +1,125 @@
+Repository: emissions-report-verifier - Version 1 - 2026-12-24
+
+PSEUDOCODE
+
+This document gives the algorithm of every command of emissions_report_verifier in English Readable Code (ERC), a formal notation that expresses logic as structured English sentences.
+
+It is a stand-alone ERC specification, so it carries no Purpose clauses, and every function name begins with the name of the module that owns it.
+
+THE COMMAND DISPATCHER
+
+Define a function called command_line_execute with parameters arguments and storage that performs the following operations:
+
+Parse arguments and store the result in settings, and if they cannot be parsed, then return exit code two to the calling function.
+
+If the command name is equal to validate, then call the function required_fields_read with parameters storage and the fields location, and return exit code zero when it succeeds.
+
+Otherwise, call the function command_line_run_check with parameters settings and storage and return its exit code.
+
+End the function definition.
+
+Define a function called command_line_run_check with parameters settings and storage that performs the following operations:
+
+If tolerance_percent in settings is not a finite number from zero to one hundred, then return a configuration error to the calling function.
+
+Call the function claim_read with parameters storage and the claim location and store the result in claim.
+
+If a fields location is given, then call the function required_fields_read and store the result in fields, and otherwise store the built-in default field lists with no flagged values in fields.
+
+If a tracker location is given, then call the function tracker_table_read and store the result in rows, and otherwise store nothing in rows.
+
+Call the function verification_verify with parameters claim, fields, rows, and tolerance_percent and store the result in report.
+
+Call the function report_writer_render with parameters report and the output format and store the result in text.
+
+If a report location is given, then write text to it, and otherwise write text to standard output.
+
+If the status of report is equal to finding, then return exit code one, and otherwise return exit code zero.
+
+End the function definition.
+
+READING INPUT
+
+Define a function called storage_adapter_read_limited with parameters location and maximum_bytes that performs the following operations:
+
+If the size of the object at location is greater than maximum_bytes, then return an unreadable input error.
+
+Read the bytes, and if their length is greater than maximum_bytes, then return an unreadable input error.
+
+Return the bytes to the calling function.
+
+End the function definition.
+
+Define a function called strict_json_read with parameters bytes that performs the following operations:
+
+Walk the whole document keeping one set of decoded keys for every object.
+
+If the document is not valid JSON, then return an unreadable input error.
+
+If a key repeats inside one object, then return a schema error naming the key.
+
+Return the parsed value to the calling function.
+
+End the function definition.
+
+Define a function called claim_read with parameters storage and location that performs the following operations:
+
+Call the function strict_json_read on the limited bytes and store the result in document.
+
+If document is not an object, or has an unknown top-level key, or has an unknown key inside the claim block, then return a schema error.
+
+For each quantity in the claim block, call the function unit_table_convert with its value, unit, and kind, and store the value in base units.
+
+Base units are kilowatt-hours, kilograms of CO2eq, kilograms of CO2eq per kilowatt-hour, kilowatts, and seconds.
+
+Read the listed BoAmps fields, and if one has the wrong type, then return a schema error.
+
+Return the claim record to the calling function.
+
+End the function definition.
+
+THE CHECKS
+
+Define a function called verification_compare with parameters stated, computed, and tolerance_percent that performs the following operations:
+
+If computed is equal to zero, then return passed when stated is equal to zero and mismatch otherwise.
+
+Set difference_percent to the absolute difference of stated and computed, divided by the absolute value of computed, times one hundred.
+
+If difference_percent is at most tolerance_percent plus one billionth, then return passed, and otherwise return mismatch.
+
+End the function definition.
+
+Define a function called verification_verify with parameters claim, fields, rows, and tolerance_percent that performs the following operations:
+
+Resolve each field from the claim block or the BoAmps sections as the Specification states, and store the result in resolved.
+
+For each name in the required list of fields, if resolved does not hold it, then add it to missing_required_fields.
+
+For each name in the optional list of fields, if resolved does not hold it, then add a scope gap naming it.
+
+Run every check: when all its inputs are resolved, add a passed or mismatch entry made by verification_compare, and otherwise add a skipped entry with the reason and add a scope gap.
+
+For duration_fits_time_window, if the window ends before it starts, then add a mismatch, and otherwise mismatch when the duration is greater than the window length by more than the tolerance.
+
+If rows is present, then check the component sum in each row and check the two row sums against the claim.
+
+Call the function fallback_detector_find with parameters resolved, rows, and the flagged values and add the result to flags.
+
+If the flagged values list is empty, then add a scope gap saying that no default intensity value was supplied.
+
+If missing_required_fields is not empty or any check is a mismatch, then set status to finding, and otherwise set status to consistent.
+
+Return the report to the calling function.
+
+End the function definition.
+
+Define a function called fallback_detector_find with parameters resolved, rows, and flagged_values that performs the following operations:
+
+Collect the stated intensity, the implied intensity of the claim, and the implied intensity of every row, skipping any with zero energy.
+
+For each flagged value, if a collected intensity is within one tenth of one percent of it, then add one flag for that value and that kind of match.
+
+Return the flags to the calling function.
+
+End the function definition.

@@ -1,0 +1,45 @@
+Repository: emissions-report-verifier - Version 1 - 2026-12-24
+
+REFINEMENT
+
+TEST PLAN
+
+Both schools of test-driven development are used.
+
+The London School (outside in, with stand-ins for collaborators) tests the command line against a stand-in storage adapter.
+
+The Chicago School (inside out, with real objects) tests the unit table, the time stamps, the readers, and the checks.
+
+Property tests check that rule-consistent claims always pass, that a change larger than the tolerance is always found, that unit conversion does not change a verdict, and that arbitrary bytes never crash a reader.
+
+Conformance cases record the arguments, the output bytes, and the exit code.
+
+Schema tests check that the published schemas accept the example files and the reports.
+
+Emulator tests exercise the cloud adapters against local storage look-alikes only.
+
+Each test is run and seen to fail before the code that makes it pass is written.
+
+RISKS
+
+• A consistent but wrong claim passes. The report states this.
+
+• Rounding in published figures can cause mismatches. The tolerance can be raised and the computed value is shown.
+
+• The arithmetic could live in BoAmps instead. The claim file keeps BoAmps names so that moving is easy.
+
+• A tracker file may hold rows the claim is not about. Every row is counted and the documents say so.
+
+• BoAmps may change its field names. The fields read are listed in the Specification.
+
+GATE CHECKLIST
+
+• All tests pass in the default build and with all features.
+
+• The static analyzer clippy reports zero warnings.
+
+• Every line of Rust has an English Readable Code comment above it.
+
+• Names are whole words.
+
+• No email address, secret, or large file is in the tree.

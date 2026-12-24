@@ -1,0 +1,11 @@
+Repository: emissions-report-verifier - Version 1 - 2026-12-24
+
+COMPLETION
+
+Nothing is built yet.
+
+No code exists, no test has been run, and no platform has been tested.
+
+The documents of the earlier phases are the whole of the work so far.
+
+A later version of this document will report measured results only.

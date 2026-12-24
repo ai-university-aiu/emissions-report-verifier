@@ -1,0 +1,23 @@
+Repository: emissions-report-verifier - Version 1 - 2026-12-24
+
+DEMONSTRATION
+
+Nothing is built yet, so this document is a plan and shows no program output.
+
+All numbers in the demonstration claims are invented for illustration and are not emission factors.
+
+THE STORY
+
+First, check a claim of 100 kWh, an intensity of 0.5 kilograms of CO2eq per kWh, and 20 kilograms of emissions, and show the mismatch with the computed 50 kilograms.
+
+Second, correct the figure and show that the arithmetic passes while the missing intensity source is still named.
+
+Third, add the source and show a clean result together with the statement that consistency is not truth.
+
+Fourth, list an invented fallback value with its source in the fields file and show the flag.
+
+Fifth, give a tracker file whose rows do not sum to the published energy and show the finding.
+
+WHAT THE VIEWER SHOULD SEE
+
+Every finding shows the stated value, the computed value, and the difference, so it can be checked by hand.

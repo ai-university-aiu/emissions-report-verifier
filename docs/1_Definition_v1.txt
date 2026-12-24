@@ -1,0 +1,133 @@
+Repository: emissions-report-verifier - Version 1 - 2026-12-24
+
+DEFINITION
+
+This document is the Vision Document of emissions-report-verifier, written in the Definition phase of the Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration (DSPARCD) method.
+
+A phase is one stage of that method, and each phase produces one written document.
+
+THE ESSENCE IN ONE SENTENCE
+
+emissions_report_verifier reads a stated claim about the energy and carbon emissions of a machine learning job, recomputes the products and sums inside the claim, and lists the provenance the claim fails to state.
+
+Carbon emissions means released greenhouse gas, counted as an equivalent mass of carbon dioxide (CO2eq).
+
+Provenance means where a number came from: the method, the computer hardware, the source of the grid carbon intensity, and the time window.
+
+Grid carbon intensity means grams of CO2eq released for each kilowatt-hour (kWh) of electricity taken from the local power grid.
+
+THE PROBLEM AND THE AUDIENCE
+
+Sustainability leads and researchers publish energy and carbon figures that come from estimating tools with known bias.
+
+Reports often do not say which method, hardware, intensity source, or time window was used.
+
+A report can claim 100 kWh and 20 kilograms of CO2eq while stating an intensity of 0.5 kilograms per kWh, which gives 50 kilograms, and nothing recomputes it.
+
+THE NAMED GAP
+
+No good existing free tool was found that checks whether the numbers in one stated energy and emissions claim agree with each other (energy times intensity against stated emissions, component energies against the total, power times duration against energy) and that requires the method, hardware, intensity source, and time window to be stated.
+
+This tool builds exactly that gap and nothing more.
+
+WHAT IT IS
+
+• A small deterministic command-line program and library written in Rust.
+
+• A recomputer of products and sums, with a tolerance that the user can set.
+
+• A checker that required provenance is stated.
+
+• A reader of claim files that use BoAmps field names where BoAmps has a field, plus a claim block for the stated results that BoAmps has no field for.
+
+• A reader of tracker rows in Comma-Separated Values (CSV) form, as an optional second input.
+
+• A flagger of intensity values that the user has listed as tracker fallback values, each with its source.
+
+WHAT IT IS NOT
+
+• It does not measure power.
+
+• It does not estimate emissions from scratch.
+
+• It does not judge a method as good or bad.
+
+• It does not establish that a claim is true, because a consistent claim can still be wrong.
+
+• It ships no emission factor and no carbon intensity value as fact.
+
+• It is not a model and uses no statistics.
+
+GUIDING PRINCIPLES
+
+• principle_same_input_same_answer - the same input gives the same bytes on every platform.
+
+• principle_arithmetic_and_presence_only - every finding can be recomputed by hand.
+
+• principle_factors_come_from_the_user - every factor is supplied by the user together with its source.
+
+• principle_missing_is_said - a check that could not run is listed, never silently passed.
+
+• principle_consistency_is_not_truth - every report says so.
+
+SUCCESS MEASURES
+
+• The example claim of 100 kWh, 0.5 kilograms per kWh, and 20 kilograms of emissions is reported as a mismatch with a computed value of 50 kilograms.
+
+• A claim that does not state its intensity source ends with exit code one and names the missing field.
+
+• Every conformance case reproduces its recorded output byte for byte.
+
+PRIOR-ART RECORD
+
+The No-Reinvention Commandment requires this record.
+
+The recheck was run on 2026-12-24.
+
+Searches run:
+
+• "tool to verify arithmetic consistency of ML carbon emissions report energy kWh times grid carbon intensity check"
+
+• "validate CodeCarbon emissions.csv consistency linter command line open source"
+
+• "BoAmps Boavizta energy consumption report validator script cross-check powerConsumption emissions GitHub"
+
+• "audit AI training energy disclosure claims recompute emissions provenance checker 2026"
+
+• "carbon model card lint power_consumption sanity check tool pip reported emissions implausible intensity"
+
+• "CodeCarbon default carbon intensity 475 gCO2/kWh fallback world average source code emissions.py"
+
+• Repository searches on GitHub for BoAmps, carbon emissions validator, and carbon claim verifier.
+
+Pages and files opened and read:
+
+• BoAmps (Boavizta), https://github.com/Boavizta/BoAmps - last change 2026-11-26, 23 stars, data model published under Creative Commons Attribution 4.0, repository licence field NOASSERTION.
+
+◦ Its script tools/schema_validator/validate-schema.py was read in full at the relevant part: it checks a JSON report against the schemas and does no arithmetic.
+
+◦ Its report, measure, and hardware schemas were read: powerConsumption is in kWh, measurementDuration is in seconds, powerSourceCarbonIntensity is in grams of CO2eq per kWh, and there is no field for stated emissions.
+
+• CodeCarbon, https://github.com/mlco2/codecarbon - MIT licence, release v3.3.3 dated 2026-11-22, a tracker and not an auditor.
+
+◦ Its source shows that the power usage effectiveness is multiplied into each component energy and into the total.
+
+◦ Its documentation describes a world average fallback intensity used when no regional value is found.
+
+• carbon-txt 0.0.35, Apache-2.0, released 2026-12-09, a validator for carbon.txt disclosure files about websites and companies, not for machine learning run claims.
+
+• https://arxiv.org/abs/2509.22092 and https://arxiv.org/html/2509.22092 - one author; the page reports that CodeCarbon underestimated energy by 20 to 30 percent in the dynamic estimation experiments.
+
+• https://arxiv.org/abs/2402.05160 and its full text - the environmental impact section was filled in on 2.0 percent of 32,111 model cards, and 84.8 percent of those sections appeared to be created by tools.
+
+• lukalafaye/BoAmps_Carbon - a package that creates BoAmps-compatible data, read as a repository description only (its contents are UNVERIFIED).
+
+A search result page for carbon-txt on the Python Package Index did not load in the reading tool, so its facts were taken from the package index data feed.
+
+Verdict: PARTIAL.
+
+BoAmps covers presence and types of fields only, and the gap named above remains.
+
+Honest caution: the arithmetic half is small and could be offered to BoAmps instead of being built separately, and the Owner chose to build it.
+
+Evidence caution: the pain rests on one researcher's study of estimating tools and one study of model cards, not on a survey of users.
