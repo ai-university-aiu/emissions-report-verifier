@@ -56,8 +56,8 @@ fn test_amazon_emulator_round_trip() {
     assert_eq!(code, 0, "{error}");
     // The stored report reads as a claim file and is refused - Purpose: Proves the written bytes arrived
     assert_eq!(program(&AMAZON, &["check", "--claim", &format!("s3://{bucket}/report.json")]).0, 2);
-    // Loop block: clean up - Purpose: Leave the shared emulator as found
-    for object in ["/report.json", "/fields.json", ""] { curl(&["-X", "DELETE", &format!("http://127.0.0.1:5001/{bucket}{object}")]); }
+    // Loop block: clean up with signed requests and check each - Purpose: The emulator refuses an unsigned removal, and the shared emulator is left as found
+    for object in ["/report.json", "/fields.json", ""] { assert_eq!(curl(&["--aws-sigv4", "aws:amz:us-east-1:s3", "--user", "test:test", "-X", "DELETE", &format!("http://127.0.0.1:5001/{bucket}{object}")]), "204", "{object}"); }
 }
 
 // Apply the attribute below to the next item - Purpose: Only with the Google feature
@@ -79,7 +79,7 @@ fn test_google_emulator_read() {
     // Check the read - Purpose: Valid
     assert_eq!(code, 0, "{error}");
     // Loop block: clean up - Purpose: Leave the shared emulator as found
-    for object in ["/o/fields.json", ""] { curl(&["-X", "DELETE", &format!("http://127.0.0.1:4443/storage/v1/b/{bucket}{object}")]); }
+    for object in ["/o/fields.json", ""] { let code = curl(&["-X", "DELETE", &format!("http://127.0.0.1:4443/storage/v1/b/{bucket}{object}")]); assert!(code == "200" || code == "204", "{object} {code}"); }
 }
 
 // Apply the attribute below to the next item - Purpose: Only with the Azure feature

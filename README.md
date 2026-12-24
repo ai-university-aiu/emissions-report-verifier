@@ -91,7 +91,7 @@ Version 0.1.0 is built. `cargo test` ran 27 tests and `EMULATOR_TESTS=1 cargo te
 | [Specification](docs/2_Specification_v2.txt) | requirements |
 | [Pseudocode](docs/3_Pseudocode_v2.txt) | algorithms in English Readable Code |
 | [Architecture](docs/4_Architecture_v1.txt) | design |
-| [Refinement](docs/5_Refinement_v2.txt) | test plan and lessons |
+| [Refinement](docs/5_Refinement_v3.txt) | test plan and lessons |
 | [Completion](docs/6_Completion_v2.txt) | honest status |
 | [Demonstration](docs/7_Demonstration_v2.txt) | walkthrough |
 | [Paper](paper/emissions_report_verifier_paper_v1.txt) | the announcing paper |
