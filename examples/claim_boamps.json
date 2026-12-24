@@ -1,0 +1,23 @@
+{
+  "measures": [
+    {
+      "measurementMethod": "codecarbon",
+      "powerConsumption": 3,
+      "measurementDuration": 7200,
+      "measurementDateTime": "2026-03-01 10:00:00"
+    }
+  ],
+  "infrastructure": {
+    "infraType": "onPremise",
+    "components": [
+      {
+        "componentType": "gpu",
+        "nbComponent": 1
+      }
+    ]
+  },
+  "environment": {
+    "country": "invented",
+    "powerSourceCarbonIntensity": 400
+  }
+}

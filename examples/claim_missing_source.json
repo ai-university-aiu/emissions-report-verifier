@@ -1,0 +1,23 @@
+{
+  "claim": {
+    "source_document": "invented example",
+    "total_energy": {
+      "value": 100,
+      "unit": "kWh"
+    },
+    "emissions": {
+      "value": 50,
+      "unit": "kgCO2eq"
+    },
+    "carbon_intensity": {
+      "value": 0.5,
+      "unit": "kgCO2eq/kWh"
+    },
+    "method": "wattmeter at the rack",
+    "hardware": "one invented accelerator server",
+    "time_window": {
+      "start": "2026-03-01 00:00:00",
+      "end": "2026-03-03 00:00:00"
+    }
+  }
+}

@@ -1,0 +1,219 @@
+Repository: emissions-report-verifier - Version 2 - 2026-12-24
+
+SPECIFICATION
+
+This document is the Product Requirements Document of emissions_report_verifier, written in the Specification phase of the DSPARCD (Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration) method.
+
+WHAT CHANGED IN THIS VERSION
+
+Building the tool showed three gaps in version 1: a report file could replace an input, a time window with one end was not defined, and the window check, which is a limit, had no rule about a percentage difference.
+
+The claim block key source_document, a free text note that no check reads, was added so that an example can say where its numbers came from.
+
+COMMAND LINE CONTRACT
+
+• emissions_report_verifier check --claim claim.json
+
+• emissions_report_verifier check --claim claim.json --tolerance_percent 2
+
+• emissions_report_verifier check --claim claim.json --required_fields fields.json --report_file findings.json
+
+• emissions_report_verifier check --claim claim.json --tracker_csv emissions.csv --output_format text
+
+• emissions_report_verifier validate --required_fields fields.json
+
+The option --output_format takes json (the default) or text.
+
+When --report_file is given the report is written there and nothing is printed to standard output.
+
+A report file that names an input file, under any spelling of the same local path, is a configuration error.
+
+EXIT CODES
+
+• 0 means success: no required field is missing and no check mismatched.
+
+• 1 means a finding: a required field is missing or an arithmetic check mismatched.
+
+• 2 means a configuration or schema error, including a wrong unit, an unknown key, or a repeated key.
+
+• 3 means unreadable input: a missing file, a file that is too large, text that is not valid JSON or CSV, or an unreachable location.
+
+• 4 means an internal error.
+
+THE CLAIM FILE
+
+The claim file is one JSON (JavaScript Object Notation) object.
+
+Its top-level keys are header, task, measures, system, software, infrastructure, environment, quality, and claim.
+
+Any other top-level key is a schema error.
+
+All keys except claim are BoAmps report sections, and this tool reads only the BoAmps fields listed here and ignores the other fields inside those sections.
+
+• measures is a list of objects with measurementMethod, powerConsumption (kWh), measurementDuration (seconds), and measurementDateTime.
+
+• infrastructure.components is a list of hardware parts.
+
+• environment.country, environment.location, and environment.powerSourceCarbonIntensity (grams of CO2eq per kWh).
+
+The units of these BoAmps fields are fixed by the BoAmps schema.
+
+The claim block holds the stated results, and an unknown key inside it is a schema error.
+
+• total_energy: value and unit.
+
+• emissions: value and unit.
+
+• carbon_intensity: value and unit (both or neither) and source (text).
+
+• method and hardware: text.
+
+• component_energies: list of name, value, and unit.
+
+• average_power: value and unit.
+
+• duration: value and unit.
+
+• power_usage_effectiveness: value (at least 1) and included_in_total_energy (true or false).
+
+• source_document: text, a note that no check reads.
+
+• time_window: start and end, both needed, each written YYYY-MM-DD HH:MM:SS, with the letter T allowed in place of the space and a final Z allowed.
+
+Power usage effectiveness means the total electricity of a data center divided by the electricity of its computers.
+
+UNITS
+
+Units are written exactly as listed, and any other unit is a schema error.
+
+• Energy: J, kJ, MJ, Wh, kWh, MWh, GWh.
+
+• Emissions: gCO2eq, kgCO2eq, tCO2eq.
+
+• Carbon intensity: gCO2eq/kWh, kgCO2eq/kWh, tCO2eq/MWh.
+
+• Power: W, kW, MW.
+
+• Duration: s, min, h, d.
+
+Every value is a finite number that is not negative and not greater than 1e18.
+
+WHERE A FIELD COMES FROM
+
+• total_energy comes from claim.total_energy, or else from the single entry of measures.
+
+• duration comes from claim.duration, or else from the single entry of measures.
+
+• carbon_intensity comes from claim.carbon_intensity.value, or else from environment.powerSourceCarbonIntensity.
+
+• method comes from claim.method or from any measurementMethod.
+
+• hardware comes from claim.hardware or from a non-empty infrastructure.components.
+
+• intensity_source comes from claim.carbon_intensity.source only.
+
+• time_window comes from claim.time_window, or else from a single measure that has measurementDateTime and measurementDuration.
+
+• location comes from environment.country or environment.location.
+
+• emissions, average_power, component_energies, and power_usage_effectiveness come from the claim block.
+
+Several measures are never added together, because BoAmps does not say that they add.
+
+CHECKS
+
+• emissions_equals_energy_times_intensity: emissions against energy times intensity, and also times the power usage effectiveness when it is stated as not included in the total energy.
+
+• component_energies_sum_to_total: the sum of the component energies against the total energy.
+
+• power_times_duration_equals_energy: average power times duration against the total energy, and also times the power usage effectiveness when it is stated as included in the total energy.
+
+• measure_energy_equals_claimed_energy and measure_duration_equals_claimed_duration: the single measure against the claim block when both are stated.
+
+• environment_intensity_equals_claimed_intensity: the two stated intensities against each other.
+
+• duration_fits_time_window: the duration must not be longer than the window by more than the tolerance, and the window must not end before it starts, and this check reports no percentage difference.
+
+• tracker_components_sum_to_row_energy: in each tracker row, cpu_energy plus gpu_energy plus ram_energy against energy_consumed, reported as one entry that shows the first failing row and counts the failing rows.
+
+• tracker_energy_sum_equals_claimed_energy and tracker_emissions_sum_equals_claimed_emissions: the sums of all tracker rows against the claim.
+
+The difference of a check is the absolute difference divided by the computed value, as a percentage.
+
+A difference at or below the tolerance passes.
+
+When the computed value is zero, only a stated value of zero passes.
+
+The default tolerance is 1 percent, and the allowed range is 0 to 100.
+
+A check whose inputs are absent is reported as skipped with the reason and is listed among the scope gaps.
+
+THE TRACKER FILE
+
+The tracker file is CSV with a header row, in the column names CodeCarbon writes.
+
+The columns energy_consumed (kWh) and emissions (kilograms of CO2eq) are required.
+
+The columns cpu_energy, gpu_energy, ram_energy, and run_id are optional.
+
+Every row is counted, so the user supplies only the rows the claim is about.
+
+A repeated column name, a repeated run_id, a missing required column, or no data row is a schema error.
+
+THE REQUIRED FIELDS FILE
+
+The fields file is one JSON object with required_fields (a list, needed), optional_fields (a list), and flagged_intensity_values (a list).
+
+Each flagged intensity value has label, value, unit, and source, all needed.
+
+The field names are total_energy, emissions, carbon_intensity, intensity_source, method, hardware, time_window, location, duration, average_power, component_energies, and power_usage_effectiveness.
+
+An unknown field name, a field listed twice, or an unknown key is a schema error.
+
+Without a fields file the required fields are total_energy, emissions, carbon_intensity, intensity_source, method, hardware, and time_window, and the other names are optional.
+
+A missing required field is a finding, and a missing optional field is a scope gap.
+
+FLAGGED INTENSITY VALUES
+
+A flag is raised when a stated intensity, an intensity implied by emissions divided by energy, or an intensity implied by a tracker row equals a listed value within 0.1 percent.
+
+A flag is a warning and does not change the exit code.
+
+The tool ships no listed value, so without one the report says that this check did not run.
+
+THE REPORT
+
+The report holds tool, tool_version, claim_location, tolerance_percent, status (consistent or finding), statement, required_fields, missing_required_fields, checks, flags, and scope_gaps.
+
+The statement always says that the tool checks consistency and stated provenance, does not measure power, and does not establish that a claim is true.
+
+The report holds no time and no random value, so the same input gives the same bytes.
+
+LIMITS AND GUARDRAILS
+
+• The claim file and the fields file are at most 1 mebibyte each, and the tracker file at most 16 mebibytes and 100,000 rows.
+
+• JSON with a repeated key inside one object is refused.
+
+• Nothing read from a file is executed.
+
+PLATFORMS
+
+Locations may be local paths, or gs://, s3://, or abfss:// addresses in a build with the matching optional feature.
+
+PRIORITIES
+
+Must: check, validate, the checks, the exit codes, the JSON report.
+
+Should: the tracker file, the text report, the cloud adapters.
+
+Will not in version 0.1.0: a web service, client libraries for other languages, any stored state.
+
+QUESTIONS LEFT OPEN FOR THE OWNER, WITH THE DEFAULT TAKEN
+
+• Should a flagged fallback intensity be a finding rather than a warning? Default: a warning.
+
+• Should the default tolerance differ from 1 percent? Default: 1 percent.
+
+• Should the arithmetic checks be offered to BoAmps? Default: not offered, and nothing is sent to any other project.

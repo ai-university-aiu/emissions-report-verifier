@@ -1,0 +1,5 @@
+check
+--claim
+examples/claim_consistent.json
+--required_fields
+examples/fields.json

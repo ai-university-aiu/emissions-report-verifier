@@ -1,0 +1,121 @@
+Emissions Report Verifier: Checking The Arithmetic And The Stated Provenance Of Machine Learning Energy And Carbon Claims, Version 0.1.0
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison/)
+
+Founder: D. R. Dison (https://www.linkedin.com/in/d-r-dison)
+
+ABSTRACT
+
+Reports about training and running machine learning models state the electricity used and the greenhouse gas released as numbers, often without saying how the numbers were obtained.
+
+This paper announces emissions_report_verifier version 0.1.0, a small deterministic command-line program and Rust library that reads one stated claim, recomputes the products and sums inside it, and lists the provenance the claim fails to state.
+
+It does not measure power, it does not estimate emissions, and it does not establish that a claim is true.
+
+The test run on one Linux computer had 27 tests in the default build and 32 tests with the cloud adapters and local storage emulators, and all passed.
+
+No real cloud was contacted.
+
+INTRODUCTION AND PROBLEM
+
+Electricity use is measured in kilowatt-hours (kWh).
+
+Carbon emissions here means released greenhouse gas counted as an equivalent mass of carbon dioxide (CO2eq).
+
+Grid carbon intensity is the mass of CO2eq released for each kWh taken from a local power grid.
+
+Provenance means where a number came from: the method, the hardware, the source of the intensity, and the time window.
+
+A claim can state 100 kWh and an intensity of 0.5 kilograms per kWh and then report 20 kilograms, although the product is 50 kilograms.
+
+A systematic study of 32,111 model cards, which are the short description pages published with models, reported that the environmental impact section was filled in on 2.0 percent of them, and that 84.8 percent of those sections appeared to be created by tools (https://arxiv.org/abs/2402.05160).
+
+A single author study that compared a widely used tracker with an external energy meter reported that the tracker underestimated energy by 20 to 30 percent in its dynamic estimation experiments (https://arxiv.org/abs/2509.22092).
+
+Both results are the findings of their authors and were not reproduced here.
+
+RELATED WORK
+
+BoAmps, from Boavizta, is a data model for reporting the energy use of machine learning tasks, with a script that checks a report against its schemas (https://github.com/Boavizta/BoAmps).
+
+The script and schemas read on 2026-12-24 check fields and types and do no arithmetic.
+
+CodeCarbon is a tracker that estimates energy and emissions while code runs (https://github.com/mlco2/codecarbon).
+
+carbon-txt validates disclosure files about websites and companies, not claims about machine learning runs.
+
+The searches behind this comparison are recorded in the Definition document of the repository, and a tool that was not found may still exist.
+
+DESIGN
+
+The claim file is JavaScript Object Notation (JSON).
+
+It uses BoAmps field names for the sections BoAmps defines, and adds one claim block for stated results, because the BoAmps schemas read have no field for stated emissions.
+
+Every quantity in the claim block carries a unit from a short list, and any other unit is refused.
+
+The checks are these.
+
+• Emissions against energy times intensity, with data center overhead applied on the side the claim says.
+
+• Component energies against the total.
+
+• Average power times duration against the energy.
+
+• The claim against a single BoAmps measure, and the two stated intensities against each other.
+
+• The duration against the stated time window.
+
+• Optionally, rows from a tracker table against their own parts and against the claim.
+
+A difference at or below the tolerance, 1 percent unless the user chooses otherwise, passes.
+
+A check without its inputs is reported as skipped, never as passed.
+
+Several BoAmps measures are never added together.
+
+The user may list intensity values to be pointed out, such as the fallback value a tracker uses when it has no regional figure, each with its source.
+
+The tool ships no such value and no emission factor.
+
+Core logic receives parsed records and returns a report, and storage sits behind an adapter.
+
+The optional adapters reach Google Cloud Storage, Amazon Simple Storage Service, and Azure Blob Storage addresses.
+
+WHAT WAS BUILT AND MEASURED
+
+Version 0.1.0 is written in Rust under the Apache-2.0 licence.
+
+Tests follow the outside in (London) and inside out (Chicago) schools of test-driven development, with property tests, recorded conformance cases, and schema tests.
+
+The default build ran 27 tests and the build with all features and emulators ran 32 tests, and all passed.
+
+The conformance suite holds 14 cases.
+
+The static analyzer reported zero warnings.
+
+The default release program was 1,371,424 bytes.
+
+The Amazon form was tested for reading and writing against the moto emulator, the Azure form for reading and writing against the Azurite emulator, and the Google form for reading only against the fake-gcs-server emulator.
+
+LIMITATIONS
+
+• A consistent but wrong claim passes.
+
+• The tool cannot tell whether a stated source is real or suitable.
+
+• Rounded published figures may need a wider tolerance.
+
+• Every row of a tracker table is counted, so the user must supply only the rows the claim is about.
+
+• Real cloud services, real Google writes, macOS, and Windows are untested.
+
+• The tool was not evaluated on a collection of published reports, so no statement is made about how often claims are inconsistent.
+
+• The arithmetic is small and could also live inside the BoAmps project.
+
+AVAILABILITY
+
+https://github.com/ai-university-aiu/emissions-report-verifier
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).

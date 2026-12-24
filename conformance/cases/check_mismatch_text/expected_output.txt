@@ -1,0 +1,24 @@
+emissions_report_verifier 0.1.0
+claim: examples/claim_mismatch.json
+tolerance_percent: 1
+status: finding
+mismatch emissions_equals_energy_times_intensity: stated 20 kgCO2eq, computed 50 kgCO2eq, difference 60.00 percent
+skipped component_energies_sum_to_total: not all inputs are stated; the sum of the component energies against the total energy
+skipped power_times_duration_equals_energy: not all inputs are stated; stated total energy against average power times duration, times any power usage effectiveness included in the energy
+skipped measure_energy_equals_claimed_energy: not all inputs are stated; claim.total_energy against the powerConsumption of the single measure
+skipped measure_duration_equals_claimed_duration: not all inputs are stated; claim.duration against the measurementDuration of the single measure
+skipped environment_intensity_equals_claimed_intensity: not all inputs are stated; claim.carbon_intensity against environment.powerSourceCarbonIntensity
+skipped duration_fits_time_window: not all inputs are stated; a duration and claim.time_window are needed
+scope gap: optional field not stated: location
+scope gap: optional field not stated: duration
+scope gap: optional field not stated: average_power
+scope gap: optional field not stated: component_energies
+scope gap: optional field not stated: power_usage_effectiveness
+scope gap: check did not run: component_energies_sum_to_total
+scope gap: check did not run: power_times_duration_equals_energy
+scope gap: check did not run: measure_energy_equals_claimed_energy
+scope gap: check did not run: measure_duration_equals_claimed_duration
+scope gap: check did not run: environment_intensity_equals_claimed_intensity
+scope gap: check did not run: duration_fits_time_window
+scope gap: no flagged intensity value was supplied, so no tracker fallback value was looked for
+This report checks arithmetic consistency and stated provenance. It does not measure power and does not establish that the claim is true.

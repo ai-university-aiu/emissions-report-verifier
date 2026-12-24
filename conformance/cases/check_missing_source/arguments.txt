@@ -1,0 +1,3 @@
+check
+--claim
+examples/claim_missing_source.json

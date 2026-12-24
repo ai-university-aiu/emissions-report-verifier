@@ -1,0 +1,47 @@
+Repository: emissions-report-verifier - Version 2 - 2026-12-24
+
+DEMONSTRATION
+
+Version 0.1.0 is built, and the commands below run from the repository folder.
+
+All numbers in the example claims are invented and are not emission factors.
+
+THE STORY
+
+First, a claim of 100 kWh and 0.5 kilograms of CO2eq per kWh that states 20 kilograms.
+
+emissions_report_verifier check --claim examples/claim_mismatch.json --output_format text
+
+The line of the report that matters reads:
+
+mismatch emissions_equals_energy_times_intensity: stated 20 kgCO2eq, computed 50 kgCO2eq, difference 60.00 percent
+
+The exit code is 1.
+
+Second, correct figures with no intensity source.
+
+emissions_report_verifier check --claim examples/claim_missing_source.json
+
+The report lists intensity_source as a missing required field, and the exit code is 1.
+
+Third, the complete claim.
+
+emissions_report_verifier check --claim examples/claim_consistent.json
+
+The exit code is 0, and the report still says that consistency is not truth.
+
+Fourth, a user listed fallback value.
+
+emissions_report_verifier check --claim examples/claim_consistent.json --required_fields examples/fields.json
+
+The report carries a flag for the invented value, stated and implied, and the exit code stays 0.
+
+Fifth, tracker rows that do not add up.
+
+emissions_report_verifier check --claim examples/claim_tracker.json --tracker_csv examples/tracker_mismatch.csv
+
+The exit code is 1.
+
+DID IT KEEP THE PROMISE
+
+The worked example is reported as a mismatch with 50 kilograms, a missing intensity source is named, and the recorded conformance cases reproduce byte for byte in the test run.

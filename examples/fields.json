@@ -1,0 +1,22 @@
+{
+  "required_fields": [
+    "total_energy",
+    "emissions",
+    "carbon_intensity",
+    "intensity_source",
+    "method",
+    "hardware",
+    "time_window"
+  ],
+  "optional_fields": [
+    "location"
+  ],
+  "flagged_intensity_values": [
+    {
+      "label": "invented fallback value",
+      "value": 500,
+      "unit": "gCO2eq/kWh",
+      "source": "invented for this example, not an emission factor"
+    }
+  ]
+}

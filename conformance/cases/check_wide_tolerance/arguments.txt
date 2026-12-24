@@ -1,0 +1,5 @@
+check
+--claim
+examples/claim_mismatch.json
+--tolerance_percent
+100

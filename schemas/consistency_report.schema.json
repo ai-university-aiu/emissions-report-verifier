@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "emissions_report_verifier consistency report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tool",
+    "tool_version",
+    "claim_location",
+    "tolerance_percent",
+    "status",
+    "statement",
+    "required_fields",
+    "missing_required_fields",
+    "checks",
+    "flags",
+    "scope_gaps"
+  ],
+  "properties": {
+    "tool": {
+      "const": "emissions_report_verifier"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "claim_location": {
+      "type": "string"
+    },
+    "tolerance_percent": {
+      "type": "number"
+    },
+    "status": {
+      "enum": [
+        "consistent",
+        "finding"
+      ]
+    },
+    "statement": {
+      "type": "string"
+    },
+    "required_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "missing_required_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "status",
+          "unit",
+          "stated",
+          "computed",
+          "difference_percent",
+          "detail"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "mismatch",
+              "skipped"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "stated": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "computed": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "difference_percent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "label",
+          "source",
+          "intensity",
+          "unit",
+          "matched"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "intensity": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "matched": {
+            "enum": [
+              "stated",
+              "implied",
+              "tracker_row"
+            ]
+          }
+        }
+      }
+    },
+    "scope_gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

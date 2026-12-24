@@ -1,0 +1,98 @@
+{
+  "tool": "emissions_report_verifier",
+  "tool_version": "0.1.0",
+  "claim_location": "examples/claim_mismatch.json",
+  "tolerance_percent": 100.0,
+  "status": "consistent",
+  "statement": "This report checks arithmetic consistency and stated provenance. It does not measure power and does not establish that the claim is true.",
+  "required_fields": [
+    "total_energy",
+    "emissions",
+    "carbon_intensity",
+    "intensity_source",
+    "method",
+    "hardware",
+    "time_window"
+  ],
+  "missing_required_fields": [],
+  "checks": [
+    {
+      "name": "emissions_equals_energy_times_intensity",
+      "status": "passed",
+      "unit": "kgCO2eq",
+      "stated": 20.0,
+      "computed": 50.0,
+      "difference_percent": 60.0,
+      "detail": "stated emissions against energy times intensity, times any power usage effectiveness not included in the energy"
+    },
+    {
+      "name": "component_energies_sum_to_total",
+      "status": "skipped",
+      "unit": "kWh",
+      "stated": null,
+      "computed": 100.0,
+      "difference_percent": null,
+      "detail": "not all inputs are stated; the sum of the component energies against the total energy"
+    },
+    {
+      "name": "power_times_duration_equals_energy",
+      "status": "skipped",
+      "unit": "kWh",
+      "stated": 100.0,
+      "computed": null,
+      "difference_percent": null,
+      "detail": "not all inputs are stated; stated total energy against average power times duration, times any power usage effectiveness included in the energy"
+    },
+    {
+      "name": "measure_energy_equals_claimed_energy",
+      "status": "skipped",
+      "unit": "kWh",
+      "stated": 100.0,
+      "computed": null,
+      "difference_percent": null,
+      "detail": "not all inputs are stated; claim.total_energy against the powerConsumption of the single measure"
+    },
+    {
+      "name": "measure_duration_equals_claimed_duration",
+      "status": "skipped",
+      "unit": "s",
+      "stated": null,
+      "computed": null,
+      "difference_percent": null,
+      "detail": "not all inputs are stated; claim.duration against the measurementDuration of the single measure"
+    },
+    {
+      "name": "environment_intensity_equals_claimed_intensity",
+      "status": "skipped",
+      "unit": "kgCO2eq/kWh",
+      "stated": 0.5,
+      "computed": null,
+      "difference_percent": null,
+      "detail": "not all inputs are stated; claim.carbon_intensity against environment.powerSourceCarbonIntensity"
+    },
+    {
+      "name": "duration_fits_time_window",
+      "status": "skipped",
+      "unit": "s",
+      "stated": null,
+      "computed": null,
+      "difference_percent": null,
+      "detail": "not all inputs are stated; a duration and claim.time_window are needed"
+    }
+  ],
+  "flags": [],
+  "scope_gaps": [
+    "optional field not stated: location",
+    "optional field not stated: duration",
+    "optional field not stated: average_power",
+    "optional field not stated: component_energies",
+    "optional field not stated: power_usage_effectiveness",
+    "check did not run: component_energies_sum_to_total",
+    "check did not run: power_times_duration_equals_energy",
+    "check did not run: measure_energy_equals_claimed_energy",
+    "check did not run: measure_duration_equals_claimed_duration",
+    "check did not run: environment_intensity_equals_claimed_intensity",
+    "check did not run: duration_fits_time_window",
+    "no flagged intensity value was supplied, so no tracker fallback value was looked for"
+  ]
+}
